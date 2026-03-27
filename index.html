@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Telephone Booth</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f0f0f, #1a0010);
+    color: #fff;
+}
+
+/* VARIABLES */
+:root {
+    --pink: #ff2e88;
+    --pink-light: #ff5ca8;
+    --glass: rgba(255,255,255,0.05);
+}
+
+/* HEADER FIXED FOR PC + MOBILE */
+header {
+    width: 100%;
+    height: 40vh;
+    min-height: 250px;
+    max-height: 400px;
+    background: url('screenshots/banner.jpg') center center / cover no-repeat;
+    position: relative;
+}
+
+header::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to top, #0f0f0f, transparent);
+}
+
+header h1 {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 2;
+    background: rgba(0,0,0,0.6);
+    padding: 10px 20px;
+    border-left: 5px solid var(--pink);
+    font-size: clamp(16px, 2vw, 26px);
+}
+
+/* CONTAINER */
+.container {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* CARD */
+.card {
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    padding: 20px;
+}
+
+/* INFO GRID */
+.info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+h2, h3 {
+    color: var(--pink-light);
+}
+
+/* BUTTONS */
+button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 10px 5px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.watch-btn {
+    background: linear-gradient(45deg, var(--pink), var(--pink-light));
+    color: white;
+}
+
+.download-btn {
+    background: var(--pink);
+    color: white;
+}
+
+.backup-btn {
+    background: #444;
+    color: white;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+/* GALLERY */
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.gallery img {
+    width: 100%;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+/* MODALS */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.95);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.modal img {
+    max-width: 90%;
+    border-radius: 10px;
+}
+
+/* VIDEO FIX (IMPORTANT) */
+.video-box {
+    position: relative;
+    width: 90%;
+    max-width: 900px;
+    aspect-ratio: 16/9;
+}
+
+.video-box iframe {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+}
+
+.close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 30px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Telephone Booth</h1>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h2>Details</h2>
+<div class="info">
+<p><b>Genre:</b> Drama | Romance</p>
+<p><b>Release:</b> 2022</p>
+<p><b>Language:</b> Hindi</p>
+<p><b>Quality:</b> 1080p WEB-DL</p>
+<p><b>Audio:</b> AAC 2.0CH</p>
+<p><b>Format:</b> MKV</p>
+<p><b>Size:</b> 362MB</p>
+</div>
+
+<h3>Storyline</h3>
+<p>
+A couple in a long-distance relationship stays connected through a telephone booth.
+When their private data leaks, everything turns dangerous and leads to fraud.
+</p>
+
+<h3>Cast</h3>
+<ul>
+<li>Rimjhim Das</li>
+<li>Rajat Bhasin</li>
+<li>Gaurav Sharma</li>
+</ul>
+
+<button class="watch-btn" onclick="openVideo()">▶ Watch Preview</button>
+
+</div>
+
+<h2>Screenshots</h2>
+<div class="gallery" id="gallery"></div>
+
+<h2>Download</h2>
+<button class="download-btn" onclick="startDownload()">Primary Download</button>
+<button class="backup-btn" onclick="startBackup()">Backup Download</button>
+
+<div id="count"></div>
+
+</div>
+
+<!-- IMAGE MODAL -->
+<div id="imgModal" class="modal" onclick="this.style.display='none'">
+<img id="modalImg">
+</div>
+
+<!-- VIDEO MODAL -->
+<div id="videoModal" class="modal">
+<span class="close" onclick="closeVideo()">&times;</span>
+<div class="video-box">
+<iframe id="videoFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
+</div>
+
+<script>
+// IMAGE LOAD
+const gallery = document.getElementById("gallery");
+for (let i = 1; i <= 20; i++) {
+    let img = document.createElement("img");
+    img.src = `screenshots/${i}.jpg`;
+    img.loading = "lazy";
+    img.onerror = () => img.remove();
+
+    img.onclick = function () {
+        document.getElementById("imgModal").style.display = "flex";
+        document.getElementById("modalImg").src = this.src;
+    };
+
+    gallery.appendChild(img);
+}
+
+// VIDEO (FIXED)
+function openVideo() {
+    document.getElementById("videoModal").style.display = "flex";
+    document.getElementById("videoFrame").src =
+    "https://www.youtube.com/embed/A3UEpdOEcJs?autoplay=1&mute=1";
+}
+
+function closeVideo() {
+    document.getElementById("videoModal").style.display = "none";
+    document.getElementById("videoFrame").src = "";
+}
+
+// DOWNLOADS
+let running = false;
+
+function startDownload() {
+    if (running) return;
+    running = true;
+
+    let t = 10;
+    let c = document.getElementById("count");
+
+    let timer = setInterval(() => {
+        t--;
+        c.innerHTML = "Primary link opening in " + t + " sec";
+
+        if (t <= 0) {
+            clearInterval(timer);
+            window.location.href = "https://mega.nz/folder/mxJyGZJZ#h0KnY8B1mICnfY3XYF-Jfw";
+        }
+    }, 1000);
+}
+
+function startBackup() {
+    let t = 10;
+    let c = document.getElementById("count");
+
+    let timer = setInterval(() => {
+        t--;
+        c.innerHTML = "Backup link opening in " + t + " sec";
+
+        if (t <= 0) {
+            clearInterval(timer);
+            window.location.href = "https://drive.google.com/drive/folders/1CgfySVA3y24cEH4QQeNwXkxAwlkqYjCj";
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
